@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException, Depends
+from fastapi import FastAPI, HTTPException, Depends, Query, HTTPException, status
 from pydantic import BaseModel
 from sqlalchemy import Column, Integer, String, Float, Boolean, create_engine, func
 from sqlalchemy.orm import sessionmaker, declarative_base, Session
@@ -57,7 +57,19 @@ class PizzaOut(BaseModel):
     is_available: bool
     created_at: str
 
-app = FastAPI()
+app = FastAPI(
+    title="Pizza API",
+    description="""
+    Этот сервис создан, для удобства пользователей по выбору и покупки продукции под названием "Пицца".
+    """,
+    version="1.0.0",
+    openapi_tags=[
+            {"name": "Pizza", "description": "Включает в себя ингредиенты, размер, название, цену"},
+            {"name": "Users", "description": "Категории товаров с похожим приготовлением или с одного и такоже места"},
+    ]
+)
+
+
 
 # Функция для добавления тестовых данных (запустится один раз)
 def init_db(db: Session):
@@ -78,7 +90,7 @@ async def startup_event():
 
 # Получить все пиццы (с фильтрами)
 @app.get("/pizzas")
-def get_pizzas(db: Session = Depends(get_db), category: Optional[str] = None, size: Optional[str] = None, max_price: Optional[float] = None):
+def get_pizzas(db: Session = Depends(get_db), category: Optional[str] = Query(description=""), size: Optional[str] = Query(description=""), max_price: Optional[float] = Query(description="")):
     query = db.query(PizzaDB)
     if category:
         query = query.filter(PizzaDB.category == category)
